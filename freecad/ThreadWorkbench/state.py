@@ -11,15 +11,12 @@ silently fall back to a hard-coded value.  ``tests/test_state.py`` guards
 the required subset.
 """
 
-# Two face diameters closer than this are the same nominal size.
+# Two face diameters closer than this are the same workpiece size.
 #
-# The value is a tenth of a millimetre because the diameter is restored
-# into a QDoubleSpinBox, not kept at full precision: the metric spinbox
-# carries two decimals (worst-case round-trip 0.005 mm) and the inch one
-# four (0.0013 mm).  A tighter tolerance would classify the re-selected
-# face as a different size and let the suggestion overwrite the restored
-# pitch.  Standard diameters are at least 0.5 mm apart, so 0.01 mm can
-# never merge two distinct nominal sizes.
+# The faces compared are both measured from the B-rep, so the tolerance
+# only has to absorb recompute noise — but 0.01 mm is also far below the
+# >= 0.5 mm spacing between standard thread sizes, so it can never merge
+# two distinct nominal sizes.
 DIAMETER_TOLERANCE_MM = 0.01
 
 _OPTIONS = {
@@ -32,6 +29,11 @@ _OPTIONS = {
     "LeftHanded": False,
     "EdgeToEdge": False,
     "LivePreview": False,
+    # Diameter (mm) of the face the current settings were last used on,
+    # or 0.0 when unknown.  Not a user-visible option: it lets the panel
+    # tell "same workpiece, keep my thread" from "different workpiece,
+    # suggest a new size".
+    "FaceDiameter": 0.0,
 }
 
 DEFAULTS = {
@@ -50,18 +52,27 @@ def mode_defaults(thread_mode):
     return dict(DEFAULTS[thread_mode])
 
 
-def should_suggest(previous_diameter_mm, detected_diameter_mm,
-                   tolerance=DIAMETER_TOLERANCE_MM):
+def should_suggest(previous_face_mm, detected_face_mm,
+                   tolerance=DIAMETER_TOLERANCE_MM,
+                   *, skip_first=False, enabled=True, force=False):
     """Decide whether the selected face may override diameter and pitch.
 
-    ``previous_diameter_mm`` is the diameter the panel currently targets —
-    restored from settings, or the one a previous suggestion applied.
-    ``None`` means nothing is known yet, so the face wins (the historical
-    behaviour).
+    ``previous_face_mm`` is the diameter of the face the current settings
+    were last used on — *not* the saved thread diameter.  The two differ
+    whenever the chosen thread is smaller than the selected surface
+    (undersize thread, oversize stock before the pre-cut, or a deliberate
+    manual choice), and comparing the thread to the face would replace the
+    restore on every open.
 
-    Selecting the same nominal size again must NOT overwrite what the user
-    just chose; selecting a different size should re-suggest.
+    ``skip_first`` suppresses exactly one evaluation, used when settings
+    were written by a version that did not record the face diameter.
+    ``enabled`` is the "Suggest from face" preference; ``force`` wins over
+    everything.
     """
-    if previous_diameter_mm is None:
+    if force:
         return True
-    return abs(previous_diameter_mm - detected_diameter_mm) > tolerance
+    if skip_first or not enabled:
+        return False
+    if previous_face_mm is None:
+        return True
+    return abs(previous_face_mm - detected_face_mm) > tolerance

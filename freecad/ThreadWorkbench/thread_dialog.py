@@ -70,11 +70,12 @@ class ThreadTaskPanel(
 
         self._updating_ui = False
         self._analysis = FaceAnalysis()
-        # Diameter (mm) the panel is currently aimed at. None means "no
-        # opinion yet, trust the selected face"; a value means a restored
-        # setting or an earlier suggestion, which must not be clobbered by
-        # re-selecting a face of the same nominal size.
-        self._suggested_diameter_mm = None
+        # Diameter (mm) of the face these settings belong to. None means
+        # "no opinion yet"; otherwise a re-selection of the same workpiece
+        # must not replace what the user chose.
+        self._settings_face_mm = None
+        # One-shot guard for settings written before FaceDiameter existed.
+        self._skip_first_suggestion = False
         self._last_selection_key = None
         self._widgets = {}
         self._preview = ThreadPreview()
@@ -174,7 +175,15 @@ class ThreadTaskPanel(
             w["chk_preview"].setChecked(s.get_bool("LivePreview"))
 
             if s.has_saved():
-                self._suggested_diameter_mm = self._diameter_mm
+                face_mm = s.get_float("FaceDiameter")
+                if face_mm > 0.0:
+                    self._settings_face_mm = face_mm
+                else:
+                    # Settings written before the face diameter was
+                    # recorded. Keep them for this open instead of letting
+                    # the first scan replace them; scan_selection records
+                    # the face from here on.
+                    self._skip_first_suggestion = True
         finally:
             self._updating_ui = False
 
@@ -206,6 +215,9 @@ class ThreadTaskPanel(
         else:
             s.set_float("DiameterInch", w["spin_dia"].value())
             s.set_int("TPI", w["spin_tpi"].value())
+
+        if self._settings_face_mm:
+            s.set_float("FaceDiameter", self._settings_face_mm)
 
         s.mark_saved()
         s.flush()

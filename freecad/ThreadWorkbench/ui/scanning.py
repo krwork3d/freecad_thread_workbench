@@ -33,12 +33,22 @@ class ScanningMixin:
 
         detected_mm = radius * 2.0
 
-        # Suggest only when the panel is not already aimed at this size.
-        # Re-selecting a face of the same nominal diameter must not undo
-        # what the user chose (or what was restored from saved settings).
-        if force_suggest or (
-            suggest_from_face_enabled()
-            and should_suggest(self._suggested_diameter_mm, detected_mm)
+        # Compare face to face, not thread diameter to face: the chosen
+        # thread size may legitimately differ from the selected surface
+        # (undersize thread, oversize stock before the pre-cut, manual
+        # choice), so only a different workpiece size should re-suggest.
+        previous_face_mm = self._settings_face_mm
+        self._settings_face_mm = detected_mm
+
+        skip_first = self._skip_first_suggestion
+        self._skip_first_suggestion = False
+
+        if should_suggest(
+            previous_face_mm,
+            detected_mm,
+            skip_first=skip_first,
+            enabled=suggest_from_face_enabled(),
+            force=force_suggest,
         ):
             self._updating_ui = True
             if self._thread_mode in ("inch", "bsp"):
@@ -56,7 +66,6 @@ class ScanningMixin:
                 w["spin_dia"].setValue(dia)
                 w["spin_pitch"].setValue(pitch)
             self._updating_ui = False
-            self._suggested_diameter_mm = detected_mm
 
         edges = a.edges
         if len(edges) >= 2:
