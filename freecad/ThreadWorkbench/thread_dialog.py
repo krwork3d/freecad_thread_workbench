@@ -117,6 +117,14 @@ class ThreadTaskPanel(
             on_pitch_mm_changed=self._update_pitch_mm_label,
         )
 
+        # Debounce timer.  Must exist before any signal is wired: the
+        # parameter connections below schedule preview updates, and a
+        # restored setting can change a widget during construction.
+        self._preview_timer = QtCore.QTimer()
+        self._preview_timer.setSingleShot(True)
+        self._preview_timer.setInterval(200)
+        self._preview_timer.timeout.connect(self._do_preview)
+
         w = self._widgets
         w["chk_preview"].toggled.connect(self._on_preview_toggled)
 
@@ -143,10 +151,4 @@ class ThreadTaskPanel(
         w["cb_start_edge"].currentIndexChanged.connect(self._schedule_preview)
 
         self._on_type_changed(w["cb_type"].currentIndex())
-
-        # Debounce timer
-        self._preview_timer = QtCore.QTimer()
-        self._preview_timer.setSingleShot(True)
-        self._preview_timer.setInterval(200)
-        self._preview_timer.timeout.connect(self._do_preview)
 
