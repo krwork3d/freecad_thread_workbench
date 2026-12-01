@@ -149,7 +149,11 @@ class ThreadTaskPanel(
             w["spin_len"].setValue(s.get_float("Length"))
             w["spin_clearance"].setValue(s.get_float("Clearance"))
 
-            w["cb_type"].setCurrentIndex(s.get_int("Type"))
+            # Clamp: a hand-edited or future-version config must not leave
+            # the combo at -1, which _run would read as "internal".
+            type_index = s.get_int("Type")
+            type_index = max(0, min(w["cb_type"].count() - 1, type_index))
+            w["cb_type"].setCurrentIndex(type_index)
 
             idx = w["cb_runout"].findData(s.get_str("Runout"))
             w["cb_runout"].setCurrentIndex(idx if idx >= 0 else 0)
@@ -174,6 +178,11 @@ class ThreadTaskPanel(
         finally:
             self._updating_ui = False
 
+        # The widget updates above ran with the guard set, so the preset
+        # combo never saw them.  Sync it once now that the values are final,
+        # otherwise a restored 1/4-20 still reads "— Custom —".
+        self._on_custom()
+
     def _save_settings(self):
         """Remember the current values for the next invocation."""
         if not remember_last_enabled():
@@ -187,7 +196,7 @@ class ThreadTaskPanel(
         s.set_float("Offset", w["spin_off"].value())
         s.set_float("Length", w["spin_len"].value())
         s.set_float("Clearance", w["spin_clearance"].value())
-        s.set_int("Type", w["cb_type"].currentIndex())
+        s.set_int("Type", max(0, w["cb_type"].currentIndex()))
         # currentData() is the stable id; currentText() is translated.
         s.set_str("Runout", w["cb_runout"].currentData() or "none")
 
