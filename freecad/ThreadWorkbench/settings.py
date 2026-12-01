@@ -112,8 +112,13 @@ class ThreadSettings:
                 f"[ThreadWorkbench] could not save parameters: {exc}\n")
 
 
+def general_group():
+    """The parameter group holding cross-mode options (or ``None``)."""
+    return _group("General")
+
+
 def _general_flag(key, default):
-    grp = _group("General")
+    grp = general_group()
     if grp is None:
         return default
     return grp.GetBool(key, default)
