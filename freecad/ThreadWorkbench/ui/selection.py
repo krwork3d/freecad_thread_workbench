@@ -26,5 +26,4 @@ class SelectionMixin:
             return
 
         self._last_selection_key = key
-        self._first_scan = True
         self.scan_selection()
