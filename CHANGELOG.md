@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-01
+
+### Added
+- Last-used parameters are remembered per thread standard (metric / inch /
+  BSP) and restored when the task panel is reopened. Values persist in
+  FreeCAD's parameter store (`BaseApp/Preferences/Mod/ThreadWorkbench`),
+  so they survive restarts and follow "Reset configuration".
+- Edit → Preferences → Thread page with two toggles: *Remember last used
+  settings* and *Suggest diameter and pitch from the selected face*.
+- `freecad/ThreadWorkbench/state.py` — FreeCAD-independent defaults and
+  the rule deciding when a selected face may override the saved diameter,
+  covered by unit tests (`python -m pytest`).
+
+### Changed
+- Selecting a face of the same nominal diameter no longer resets diameter
+  and pitch, so restored and manually chosen values survive re-selection.
+  Selecting a face of a different size still re-suggests the standard.
+
 ## [0.3.1] — 2026-07-01
 
 ### Added
@@ -69,7 +87,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Live geometry preview before committing.
 - Russian UI translation.
 
-[Unreleased]: https://github.com/krwork3d/freecad_thread_workbench/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/krwork3d/freecad_thread_workbench/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/krwork3d/freecad_thread_workbench/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/krwork3d/freecad_thread_workbench/compare/v0.2.0...v0.3.1
 [0.2.0]: https://github.com/krwork3d/freecad_thread_workbench/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/krwork3d/freecad_thread_workbench/compare/v0.1.2...v0.1.3

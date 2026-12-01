@@ -5,7 +5,7 @@
 
 **Thread Workbench** — это верстак для FreeCAD, предназначенный для удобной генерации метрических, дюймовых и BSP (Витворт 55°) резьб
 
-Версия: **0.2.0**
+Версия: **0.4.0**
 
 ### Зачем нужен
 Этот верстак автоматизирует процесс: достаточно выбрать цилиндрическую грань, задать параметры резьбы — и геометрия будет построена корректно и параметрически.
@@ -48,7 +48,7 @@ GPL-3.0-or-later (см. файл [LICENSE](LICENSE)).
 
 **Thread Workbench** is a FreeCAD workbench for convenient generation of metric, inch and BSP (Whitworth 55°) threads.
 
-Version: **0.2.0**
+Version: **0.4.0**
 
 ### Why it exists
 This workbench automates the process: just select a cylindrical face, set the thread parameters — and the geometry will be built correctly and parametrically.
