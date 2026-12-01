@@ -11,11 +11,16 @@ silently fall back to a hard-coded value.  ``tests/test_state.py`` guards
 the required subset.
 """
 
-# Two face diameters closer than this are the same nominal size.  A
-# micron is well below any manufacturing tolerance but above the float
-# noise of a B-rep radius, so a re-selection of the same shaft cannot
-# reset the user's chosen thread.
-DIAMETER_TOLERANCE_MM = 1e-3
+# Two face diameters closer than this are the same nominal size.
+#
+# The value is a tenth of a millimetre because the diameter is restored
+# into a QDoubleSpinBox, not kept at full precision: the metric spinbox
+# carries two decimals (worst-case round-trip 0.005 mm) and the inch one
+# four (0.0013 mm).  A tighter tolerance would classify the re-selected
+# face as a different size and let the suggestion overwrite the restored
+# pitch.  Standard diameters are at least 0.5 mm apart, so 0.01 mm can
+# never merge two distinct nominal sizes.
+DIAMETER_TOLERANCE_MM = 0.01
 
 _OPTIONS = {
     "Length": 20.0,

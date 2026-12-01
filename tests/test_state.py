@@ -33,6 +33,15 @@ class TestShouldSuggest:
     def test_difference_beyond_tolerance_triggers_a_new_suggestion(self):
         assert should_suggest(10.0, 10.0 + 10 * DIAMETER_TOLERANCE_MM) is True
 
+    def test_metric_spinbox_rounding_does_not_trigger_a_resuggestion(self):
+        # A 9.728 mm face is restored into a two-decimal spinbox as 9.73.
+        # That rounding must not be mistaken for a different nominal size.
+        assert should_suggest(9.73, 9.728) is False
+
+    def test_inch_spinbox_rounding_does_not_trigger_a_resuggestion(self):
+        # Four decimals in inches is ~0.0013 mm of round-trip error.
+        assert should_suggest(0.8263 * 25.4, 0.82634 * 25.4) is False
+
 
 class TestDefaults:
     @pytest.mark.parametrize("mode", ["metric", "inch", "bsp"])
