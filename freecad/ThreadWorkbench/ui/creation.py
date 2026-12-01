@@ -124,5 +124,7 @@ class CreationMixin:
                 str(e))
             return
 
+        self._save_settings()
+
         w["lbl_status"].setText(
             translate("done", "✓ Thread created! You can select another face."))

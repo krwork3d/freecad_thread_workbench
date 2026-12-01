@@ -5,6 +5,8 @@
 
 from freecad.ThreadWorkbench.translations import translate
 from freecad.ThreadWorkbench.geometry import FaceAnalysis
+from freecad.ThreadWorkbench.settings import suggest_from_face_enabled
+from freecad.ThreadWorkbench.state import should_suggest
 from freecad.ThreadWorkbench.thread_presets import (
     suggest_metric_preset, suggest_inch_preset, suggest_bsp_preset,
 )
@@ -29,7 +31,15 @@ class ScanningMixin:
 
         radius = a.radius
 
-        if self._first_scan or force_suggest:
+        detected_mm = radius * 2.0
+
+        # Suggest only when the panel is not already aimed at this size.
+        # Re-selecting a face of the same nominal diameter must not undo
+        # what the user chose (or what was restored from saved settings).
+        if force_suggest or (
+            suggest_from_face_enabled()
+            and should_suggest(self._suggested_diameter_mm, detected_mm)
+        ):
             self._updating_ui = True
             if self._thread_mode in ("inch", "bsp"):
                 if self._thread_mode == "bsp":
@@ -46,7 +56,7 @@ class ScanningMixin:
                 w["spin_dia"].setValue(dia)
                 w["spin_pitch"].setValue(pitch)
             self._updating_ui = False
-            self._first_scan = False
+            self._suggested_diameter_mm = detected_mm
 
         edges = a.edges
         if len(edges) >= 2:
