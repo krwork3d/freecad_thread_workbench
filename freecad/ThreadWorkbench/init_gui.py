@@ -27,6 +27,7 @@ class ThreadWorkbench(Gui.Workbench):
 
     def Initialize(self):
         from freecad.ThreadWorkbench import thread_commands
+        from freecad.ThreadWorkbench.preferences import ThreadPreferencesPage
 
         # Register translations — relative to addon root
         Gui.addLanguagePath(os.path.join(ADDON_ROOT, "translations"))
@@ -39,6 +40,9 @@ class ThreadWorkbench(Gui.Workbench):
         Gui.addCommand("ThreadCreate", thread_commands.ThreadCreateCommand())
         Gui.addCommand("ThreadInchCreate", thread_commands.ThreadInchCommand())
         Gui.addCommand("ThreadBspCreate", thread_commands.ThreadBspCommand())
+
+        # Edit > Preferences > Thread
+        Gui.addPreferencePage(ThreadPreferencesPage, "Thread")
 
     def Activated(self):
         pass

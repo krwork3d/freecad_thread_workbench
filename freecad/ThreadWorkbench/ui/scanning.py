@@ -5,6 +5,8 @@
 
 from freecad.ThreadWorkbench.translations import translate
 from freecad.ThreadWorkbench.geometry import FaceAnalysis
+from freecad.ThreadWorkbench.settings import suggest_from_face_enabled
+from freecad.ThreadWorkbench.state import should_suggest
 from freecad.ThreadWorkbench.thread_presets import (
     suggest_metric_preset, suggest_inch_preset, suggest_bsp_preset,
 )
@@ -29,7 +31,25 @@ class ScanningMixin:
 
         radius = a.radius
 
-        if self._first_scan or force_suggest:
+        detected_mm = radius * 2.0
+
+        # Compare face to face, not thread diameter to face: the chosen
+        # thread size may legitimately differ from the selected surface
+        # (undersize thread, oversize stock before the pre-cut, manual
+        # choice), so only a different workpiece size should re-suggest.
+        previous_face_mm = self._settings_face_mm
+        self._settings_face_mm = detected_mm
+
+        skip_first = self._skip_first_suggestion
+        self._skip_first_suggestion = False
+
+        if should_suggest(
+            previous_face_mm,
+            detected_mm,
+            skip_first=skip_first,
+            enabled=suggest_from_face_enabled(),
+            force=force_suggest,
+        ):
             self._updating_ui = True
             if self._thread_mode in ("inch", "bsp"):
                 if self._thread_mode == "bsp":
@@ -46,7 +66,6 @@ class ScanningMixin:
                 w["spin_dia"].setValue(dia)
                 w["spin_pitch"].setValue(pitch)
             self._updating_ui = False
-            self._first_scan = False
 
         edges = a.edges
         if len(edges) >= 2:

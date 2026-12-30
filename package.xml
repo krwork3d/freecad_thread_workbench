@@ -4,8 +4,8 @@
   <description>
     Thread Workbench is a FreeCAD workbench for generating metric and inch threads
   </description>
-  <version>0.3.1</version>
-  <date>2025-06-07</date>
+  <version>0.4.0</version>
+  <date>2026-12-01</date>
   <maintainer email="admin@цех3д.рф">ThreadWorkbench</maintainer>
   <license file="LICENSE">GPL-3.0-or-later</license>
   <icon>Resources/Icons/ThreadWorkbench.svg</icon>
